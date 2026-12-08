@@ -1,0 +1,11 @@
+{
+	"name": "task-created",
+	"kind": "task-created",
+	"title": "Task created: {{subject}}",
+	"emoji": "📝",
+	"color": "#95A5A6",
+	"sections": [
+		{ "field": "description", "as": "text" },
+		{ "label": "Task", "field": "taskId", "as": "code" }
+	]
+}

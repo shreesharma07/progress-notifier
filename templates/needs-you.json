@@ -1,0 +1,11 @@
+{
+	"name": "needs-you",
+	"kind": "needs-you",
+	"title": "Claude needs you",
+	"emoji": "🙋",
+	"color": "#E67E22",
+	"sections": [
+		{ "field": "message", "as": "text", "required": true },
+		{ "label": "Type", "field": "notificationType", "as": "code" }
+	]
+}

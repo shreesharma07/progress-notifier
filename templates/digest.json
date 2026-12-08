@@ -1,0 +1,8 @@
+{
+	"name": "digest",
+	"kind": "digest",
+	"title": "Digest: {{count}} event(s), {{since}} to {{until}}",
+	"emoji": "🕒",
+	"color": "#7F8C8D",
+	"sections": [{ "field": "view.groups", "as": "bullets" }]
+}

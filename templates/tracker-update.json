@@ -1,0 +1,14 @@
+{
+	"name": "tracker-update",
+	"kind": "tracker-update",
+	"title": "{{item}} {{title}}",
+	"emoji": "📋",
+	"color": "#3498DB",
+	"sections": [
+		{ "label": "State", "field": "view.transition", "as": "lines" },
+		{ "label": "Tracker", "field": "tracker", "as": "code" },
+		{ "label": "Evidence", "field": "view.evidence", "as": "bullets" },
+		{ "label": "Commits", "field": "commits", "as": "code" },
+		{ "label": "Next", "field": "next", "as": "lines" }
+	]
+}

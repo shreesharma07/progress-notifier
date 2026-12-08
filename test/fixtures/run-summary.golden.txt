@@ -1,0 +1,15 @@
+ALL DONE: release verified, follow-up fixed, everything committed and pushed (2026-11-16 04:56 IST)
+
+After your deploy of PR #41 and #42 (both servers):
+Health check ok, queue drained, every worker READY.
+CACHE-03 / CACHE-04 verified live: the product list was a cache MISS on the first read (as designed), the database answered and re-warmed it, then a cache HIT for 50 / 50 / 63 items, identical to the database including id and isActive.
+API parity 10 of 10 on both; SEARCH-01 (café) still clean.
+
+BUG-17 needed a follow-up (my miss): the live check found the cart and checkout endpoints also answering 500 after a refund. Now a refund updates only the order status and the receipt. Verified on LOCAL: two orders taken to a full refund, 124 PASS, 0 FAIL, no error after either refund.
+
+Committed and pushed (no PR, as you asked):
+feature/refunds at 5048dcec: follow-up dcc6059e, register 4d8e1ca1, docs bump. main stays at 8660f163, so staging still runs the first version of the BUG-17 fix until the next PR.
+Docs c611508 on main (pushed): rollout tracker (second deploy), API reference, register evidence, changelog.
+
+For Saturday 2026-11-21: the coverage report lists what stands between about 88 % and 95 %: open EDGE-03, EDGE-04 and SEARCH-02; two-instance locking; a full refund and a partial refund live.
+Reminder: rotate the staging API key (ticket OPS-36) by Monday 2026-11-23.

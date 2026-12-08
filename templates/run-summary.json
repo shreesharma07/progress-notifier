@@ -1,0 +1,13 @@
+{
+	"name": "run-summary",
+	"kind": "run-summary",
+	"title": "{{status}}: {{summary}}",
+	"emoji": { "ALL DONE": "✅", "PAUSED": "🌅", "BLOCKED": "🔴", "PARTIAL": "🟡", "default": "📣" },
+	"color": "#1ABC9C",
+	"layout": "headline",
+	"sections": [
+		{ "field": "view.blocks", "as": "paragraph" },
+		{ "field": "view.committed", "as": "paragraph" },
+		{ "field": "view.closing", "as": "lines" }
+	]
+}

@@ -1,0 +1,8 @@
+{
+	"name": "turn-complete",
+	"kind": "turn-complete",
+	"title": "Turn finished",
+	"emoji": "💬",
+	"color": "#95A5A6",
+	"sections": [{ "field": "summary", "as": "text", "required": true }]
+}

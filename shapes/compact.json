@@ -1,0 +1,10 @@
+{
+	"content": "{{emoji}} **{{title}}** · {{timestamp}} · {{branch}}",
+	"embeds": [
+		{
+			"description": "{{markdown}}",
+			"color": "{{color}}",
+			"footer": { "text": "{{developer}} · {{repo}} · {{kind}}" }
+		}
+	]
+}

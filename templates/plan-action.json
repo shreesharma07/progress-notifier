@@ -1,0 +1,14 @@
+{
+	"name": "plan-action",
+	"kind": "plan-action",
+	"title": "Planned: {{title}}",
+	"emoji": "🗺️",
+	"color": "#9B59B6",
+	"sections": [
+		{ "field": "action", "as": "text" },
+		{ "label": "Why", "field": "why", "as": "lines" },
+		{ "label": "Steps", "field": "view.steps", "as": "bullets" },
+		{ "label": "Touches", "field": "touches", "as": "lines" },
+		{ "label": "Revert", "field": "revert", "as": "lines" }
+	]
+}

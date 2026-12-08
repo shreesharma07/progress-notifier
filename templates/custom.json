@@ -1,0 +1,8 @@
+{
+	"name": "custom",
+	"kind": "custom",
+	"title": "{{title}}",
+	"emoji": "📣",
+	"color": "#5865F2",
+	"sections": [{ "field": "markdown", "as": "text" }]
+}

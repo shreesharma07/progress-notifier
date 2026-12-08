@@ -1,0 +1,8 @@
+{
+	"name": "question",
+	"kind": "question",
+	"title": "Question waiting for you",
+	"emoji": "❓",
+	"color": "#F1C40F",
+	"sections": [{ "field": "view.questions", "as": "bullets", "required": true }]
+}

@@ -1,0 +1,25 @@
+{
+	"name": "progress-notifier",
+	"version": "0.1.0",
+	"description": "A Claude Code skill that posts one-way progress updates (agents, questions, phase reports, run summaries, digests) to your own Discord or Slack channel.",
+	"private": true,
+	"license": "MIT",
+	"author": "Shree Kumar Sharma",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/shreesharma07/progress-notifier.git"
+	},
+	"keywords": ["claude-code", "claude-code-skill", "discord", "slack", "webhook", "notifications", "hooks"],
+	"bin": {
+		"progress-notifier": "bin/progress-notifier.js"
+	},
+	"engines": {
+		"node": ">=20"
+	},
+	"scripts": {
+		"test": "node --test test/*.test.js"
+	},
+	"optionalDependencies": {
+		"cron": "^4.4.0"
+	}
+}

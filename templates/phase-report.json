@@ -1,0 +1,15 @@
+{
+	"name": "phase-report",
+	"kind": "phase-report",
+	"title": "{{title}}",
+	"emoji": { "done": "✅", "staged": "🟢", "partial": "🟡", "blocked": "🔴", "paused": "🌅", "default": "📣" },
+	"color": "#2ECC71",
+	"sections": [
+		{ "field": "view.sections", "as": "bullets" },
+		{ "field": "view.findings", "as": "lines" },
+		{ "label": "Open", "field": "open", "as": "lines" },
+		{ "label": "Gates", "field": "gates", "as": "lines" },
+		{ "label": "Files changed", "field": "view.filesChanged", "as": "kv" },
+		{ "label": "Next", "field": "next", "as": "lines" }
+	]
+}

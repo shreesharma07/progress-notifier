@@ -1,0 +1,48 @@
+{
+	"$schema": "https://json.schemastore.org/claude-code-settings.json",
+	"permissions": {
+		"allow": [
+			"Bash(node .claude/skills/progress-notifier/bin/progress-notifier.js status:*)",
+			"Bash(node .claude/skills/progress-notifier/bin/progress-notifier.js config:*)",
+			"Bash(node .claude/skills/progress-notifier/bin/progress-notifier.js templates:*)",
+			"Bash(node .claude/skills/progress-notifier/bin/progress-notifier.js help:*)",
+			"Bash(node .claude/skills/progress-notifier/bin/progress-notifier.js test:*)",
+			"Bash(node .claude/skills/progress-notifier/bin/progress-notifier.js arm:*)",
+			"Bash(node .claude/skills/progress-notifier/bin/progress-notifier.js off:*)",
+			"Bash(node .claude/skills/progress-notifier/bin/progress-notifier.js schedule:*)",
+			"Bash(node .claude/skills/progress-notifier/bin/progress-notifier.js flush:*)",
+			"Bash(node .claude/skills/progress-notifier/bin/progress-notifier.js send:*)",
+			"Bash(pnpm -s progress-notifier status:*)",
+			"Bash(pnpm -s progress-notifier config:*)",
+			"Bash(pnpm -s progress-notifier templates:*)",
+			"Bash(pnpm -s progress-notifier help:*)",
+			"Bash(pnpm -s progress-notifier test:*)",
+			"Bash(pnpm -s progress-notifier arm:*)",
+			"Bash(pnpm -s progress-notifier off:*)",
+			"Bash(pnpm -s progress-notifier schedule:*)",
+			"Bash(pnpm -s progress-notifier flush:*)",
+			"Bash(pnpm -s progress-notifier send:*)"
+		]
+	},
+	"progressNotifier": {
+		"enabled": true,
+		"developer": "<your name>",
+		"timezone": "UTC",
+		"defaultWebhook": "my-channel",
+		"webhooks": {
+			"my-channel": {
+				"label": "My Channel",
+				"provider": "discord",
+				"url": "https://discord.com/api/webhooks/<id>/<token>",
+				"shape": "markdown",
+				"detail": "summary",
+				"mentions": []
+			}
+		},
+		"digest": {
+			"every": "15m",
+			"cron": null,
+			"skipWhenEmpty": true
+		}
+	}
+}

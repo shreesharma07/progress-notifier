@@ -1,0 +1,8 @@
+{
+	"name": "test",
+	"kind": "test",
+	"title": "Test: progress-notifier is set up",
+	"emoji": "🧪",
+	"color": "#5865F2",
+	"sections": [{ "label": "Settings", "field": "view.settings", "as": "kv" }]
+}

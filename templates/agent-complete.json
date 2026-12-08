@@ -1,0 +1,8 @@
+{
+	"name": "agent-complete",
+	"kind": "agent-complete",
+	"title": "Agent finished: {{agentType}}",
+	"emoji": "🤖",
+	"color": "#5865F2",
+	"sections": [{ "field": "summary", "as": "text", "required": true }]
+}

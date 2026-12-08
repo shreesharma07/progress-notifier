@@ -1,0 +1,7 @@
+{
+	"$comment": "Committed, non-secret progress-notifier defaults for a project (place at .claude/progress-notifier.json). Webhooks never go here; they live in .claude/settings.local.json. Precedence: skill defaults < this file < settings.local.json < session overrides < CLI flags.",
+	"timezone": "UTC",
+	"redact": {
+		"patterns": ["acme_live_[A-Za-z0-9]{24}"]
+	}
+}

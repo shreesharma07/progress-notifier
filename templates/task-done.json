@@ -1,0 +1,11 @@
+{
+	"name": "task-done",
+	"kind": "task-done",
+	"title": "Task done: {{subject}}",
+	"emoji": "✅",
+	"color": "#2ECC71",
+	"sections": [
+		{ "field": "description", "as": "text" },
+		{ "label": "Task", "field": "taskId", "as": "code" }
+	]
+}

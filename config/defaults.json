@@ -1,0 +1,33 @@
+{
+	"enabled": true,
+	"developer": "",
+	"timezone": "UTC",
+	"defaultWebhook": null,
+	"webhooks": {},
+	"routes": {
+		"agent-complete": { "delivery": "now" },
+		"question": { "delivery": "now" },
+		"needs-you": { "delivery": "now" },
+		"tracker-update": { "delivery": "now" },
+		"plan-action": { "delivery": "now" },
+		"phase-report": { "delivery": "now" },
+		"run-summary": { "delivery": "now" },
+		"custom": { "delivery": "now" },
+		"test": { "delivery": "now" },
+		"turn-complete": { "delivery": "digest" },
+		"task-done": { "delivery": "digest" },
+		"task-created": { "delivery": "off" }
+	},
+	"agentComplete": {
+		"immediateTypes": ["general-purpose", "fork", "claude", "Plan"],
+		"digestTypes": ["Explore", "web-fetch", "claude-code-guide", "statusline-setup"],
+		"unknownTypeDelivery": "now",
+		"dedupeWindowSeconds": 30
+	},
+	"notificationTypes": ["permission_prompt", "idle_prompt", "agent_needs_input"],
+	"attentionKinds": ["question", "needs-you"],
+	"digest": { "every": "15m", "cron": null, "skipWhenEmpty": true, "idleExitTicks": 3 },
+	"arming": { "defaultFor": "12h" },
+	"redact": { "patterns": [] },
+	"render": { "summaryChars": 600, "summaryBullets": 8, "markdownChunk": 1900, "interChunkMs": 600, "retries": 2 }
+}
