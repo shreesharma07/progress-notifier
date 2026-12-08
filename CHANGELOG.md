@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2 (2026-12-09)
+
+- File confinement: `PROGRESS_NOTIFIER_SCRATCH_DIR` is validated. Because a command can set it inline, `PROGRESS_NOTIFIER_SCRATCH_DIR=/` would have undone the 0.1.1 narrowing. It must now be an absolute path to an existing folder named `scratchpad`, and not a drive root, the home folder or the project, or a folder above them. An unacceptable value refuses the file instead of being ignored. Found by an automated review of 0.1.1.
+- 1 new spec (78 in total); it fails without the check.
+
 ## 0.1.1 (2026-12-09)
 
 Security hardening from an automated review of 0.1.0.

@@ -24,7 +24,7 @@ test('confinement: an explicit PROGRESS_NOTIFIER_SCRATCH_DIR replaces the temp r
 	try {
 		const project = path.join(base, 'project');
 		const stateDir = path.join(project, '.claude', '.progress-notifier');
-		const scratchDir = path.join(base, 'my-scratch');
+		const scratchDir = path.join(base, 'work', 'scratchpad');
 		const tmpDir = path.join(base, 'tmp');
 		const otherPad = path.join(tmpDir, 'claude', 's', 'scratchpad');
 		for (const d of [stateDir, scratchDir, otherPad]) fs.mkdirSync(d, { recursive: true });
@@ -33,6 +33,45 @@ test('confinement: an explicit PROGRESS_NOTIFIER_SCRATCH_DIR replaces the temp r
 		const opts = { stateDir, project, tmpDir, scratchDir, cwd: project };
 		assert.equal(confineInputFile(path.join(scratchDir, 'note.md'), opts).error, null);
 		assert.match(confineInputFile(path.join(otherPad, 'note.md'), opts).error, /must be inside/);
+	} finally {
+		fs.rmSync(base, { recursive: true, force: true });
+	}
+});
+
+test('confinement: a PROGRESS_NOTIFIER_SCRATCH_DIR that would widen the roots is refused, not ignored', () => {
+	const base = fs.mkdtempSync(path.join(os.tmpdir(), 'pn-scr-bad-'));
+	try {
+		const home = path.join(base, 'home');
+		const project = path.join(home, 'code', 'project');
+		const stateDir = path.join(project, '.claude', '.progress-notifier');
+		const misnamed = path.join(base, 'notes');
+		const homePad = path.join(base, 'scratchpad');
+		for (const d of [stateDir, misnamed, path.join(project, 'docs')]) fs.mkdirSync(d, { recursive: true });
+		fs.writeFileSync(path.join(project, 'docs', 'a.md'), '# a');
+		const target = path.join(project, 'docs', 'a.md');
+		const cases = [
+			[path.parse(base).root, /not named "scratchpad"|drive root/],
+			[home, /not named "scratchpad"/],
+			[project, /not named "scratchpad"/],
+			[misnamed, /not named "scratchpad"/],
+			['scratchpad', /not an absolute path/],
+			[path.join(base, 'missing', 'scratchpad'), /does not exist/],
+		];
+		for (const [dir, re] of cases) {
+			const r = confineInputFile(target, { stateDir, project, home, cwd: project, scratchDir: dir });
+			assert.ok(r.error, `${dir} should be refused`);
+			assert.match(r.error, /PROGRESS_NOTIFIER_SCRATCH_DIR is not accepted/);
+			assert.match(r.error, re, `${dir}: ${r.error}`);
+		}
+		// A folder named scratchpad that is the home folder or above the project is refused too.
+		fs.mkdirSync(homePad, { recursive: true });
+		const projUnderPad = path.join(homePad, 'project');
+		fs.mkdirSync(path.join(projUnderPad, 'docs'), { recursive: true });
+		fs.writeFileSync(path.join(projUnderPad, 'docs', 'a.md'), '# a');
+		const above = confineInputFile(path.join(projUnderPad, 'docs', 'a.md'), { stateDir: path.join(projUnderPad, '.claude', '.progress-notifier'), project: projUnderPad, home, cwd: projUnderPad, scratchDir: homePad });
+		assert.match(above.error, /the project or a folder above it/);
+		const asHome = confineInputFile(target, { stateDir, project, home: homePad, cwd: project, scratchDir: homePad });
+		assert.match(asHome.error, /your home folder or a folder above it/);
 	} finally {
 		fs.rmSync(base, { recursive: true, force: true });
 	}

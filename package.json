@@ -1,6 +1,6 @@
 {
 	"name": "progress-notifier",
-	"version": "0.1.1",
+	"version": "0.1.2",
 	"description": "A Claude Code skill that posts one-way progress updates (agents, questions, phase reports, run summaries, digests) to your own Discord or Slack channel.",
 	"private": true,
 	"license": "MIT",
