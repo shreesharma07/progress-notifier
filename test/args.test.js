@@ -107,12 +107,14 @@ test('send --data is checked against the kind contract (required fields, types, 
 });
 
 test('send --file: only custom, phase-report and run-summary; must exist and be at most 50 KB', async () => {
-	const md = path.join(p.dir, 'msg.md');
+	const msgs = path.join(p.stateDir, 'messages');
+	fs.mkdirSync(msgs, { recursive: true });
+	const md = path.join(msgs, 'msg.md');
 	fs.writeFileSync(md, '## 🧪 Hello\n`{{TS}}`\n\nbody');
-	const big = path.join(p.dir, 'big.md');
+	const big = path.join(msgs, 'big.md');
 	fs.writeFileSync(big, 'x'.repeat(51 * 1024));
 	assert.match((await cli(['send', 'tracker-update', '--file', md])).err, /--file is accepted for custom, phase-report, run-summary only/);
-	assert.match((await cli(['send', 'custom', '--file', path.join(p.dir, 'missing.md')])).err, /file not found/);
+	assert.match((await cli(['send', 'custom', '--file', path.join(msgs, 'missing.md')])).err, /file not found/);
 	assert.match((await cli(['send', 'custom', '--file', big])).err, /the limit is 51200/);
 	const ok = await cli(['send', 'custom', '--file', md, '--dry-run']);
 	assert.equal(ok.code, 0, ok.err);
@@ -120,7 +122,8 @@ test('send --file: only custom, phase-report and run-summary; must exist and be 
 });
 
 test('send --data @file reads JSON from a file', async () => {
-	const file = path.join(p.dir, 'data.json');
+	fs.mkdirSync(path.join(p.stateDir, 'messages'), { recursive: true });
+	const file = path.join(p.stateDir, 'messages', 'data.json');
 	fs.writeFileSync(file, JSON.stringify({ title: 'From a file', status: 'done' }));
 	const r = await cli(['send', 'phase-report', '--data', `@${file}`, '--dry-run']);
 	assert.equal(r.code, 0, r.err);

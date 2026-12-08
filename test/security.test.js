@@ -150,22 +150,27 @@ function confinementFixture() {
 	const project = path.join(base, 'project');
 	const tmpDir = path.join(base, 'fake-tmp');
 	const stateDir = path.join(project, '.claude', '.progress-notifier');
-	for (const d of [path.join(stateDir, 'messages'), path.join(project, 'docs', 'notes'), tmpDir, path.join(project, '.claude')]) fs.mkdirSync(d, { recursive: true });
+	const scratchpad = path.join(tmpDir, 'claude', 'session-1', 'scratchpad');
+	for (const d of [path.join(stateDir, 'messages'), path.join(project, 'docs', 'notes'), scratchpad, path.join(tmpDir, 'claude', 'session-1', 'tasks'), path.join(project, '.claude')]) fs.mkdirSync(d, { recursive: true });
 	fs.writeFileSync(path.join(stateDir, 'messages', 'phase.json'), '{"status":"done","title":"x"}');
 	fs.writeFileSync(path.join(project, 'docs', 'notes', 'report.md'), '# Report\n');
-	fs.writeFileSync(path.join(tmpDir, 'scratch.md'), '# Scratch\n');
+	fs.writeFileSync(path.join(scratchpad, 'scratch.md'), '# Scratch\n');
+	fs.writeFileSync(path.join(scratchpad, 'server.pem'), 'x');
+	fs.writeFileSync(path.join(scratchpad, 'aws-credentials.json'), '{}');
+	fs.writeFileSync(path.join(tmpDir, 'loose.md'), '# another program\'s temp file\n');
+	fs.writeFileSync(path.join(tmpDir, 'claude', 'session-1', 'tasks', 'transcript.md'), '# not a scratchpad\n');
 	fs.writeFileSync(path.join(project, '.env'), 'SECRET=1\n');
 	fs.writeFileSync(path.join(project, '.claude', 'settings.local.json'), '{}');
 	fs.writeFileSync(path.join(project, 'outside.md'), '# outside\n');
 	fs.writeFileSync(path.join(stateDir, 'messages', 'big.md'), 'x'.repeat(51 * 1024));
 	const opts = { stateDir, project, tmpDir, cwd: project };
-	return { base, project, stateDir, tmpDir, opts, cleanup: () => fs.rmSync(base, { recursive: true, force: true }) };
+	return { base, project, stateDir, tmpDir, scratchpad, opts, cleanup: () => fs.rmSync(base, { recursive: true, force: true }) };
 }
 
-test('confinement: files in messages/, the temp dir and docs/ are allowed', () => {
+test('confinement: files in messages/, a Claude scratchpad and docs/ are allowed', () => {
 	const fx = confinementFixture();
 	try {
-		for (const p of [path.join(fx.stateDir, 'messages', 'phase.json'), 'docs/notes/report.md', path.join(fx.tmpDir, 'scratch.md')]) {
+		for (const p of [path.join(fx.stateDir, 'messages', 'phase.json'), 'docs/notes/report.md', path.join(fx.scratchpad, 'scratch.md')]) {
 			const r = confineInputFile(p, fx.opts);
 			assert.equal(r.error, null, `${p}: ${r.error}`);
 		}
@@ -185,9 +190,11 @@ test('confinement: .env, ../.env, settings.local.json, docs/../.env, outside pat
 			['.claude/settings.local.json', /settings\*\.json/],
 			[path.join(fx.project, 'outside.md'), /must be inside/],
 			[path.join(fx.stateDir, 'messages', 'big.md'), /limit is 51200/],
-			[path.join(fx.tmpDir, 'missing.md'), /not found/],
-			[path.join(fx.tmpDir, 'server.pem'), /\*\.pem/],
-			[path.join(fx.tmpDir, 'aws-credentials.json'), /credentials/],
+			[path.join(fx.scratchpad, 'missing.md'), /not found/],
+			[path.join(fx.scratchpad, 'server.pem'), /\*\.pem/],
+			[path.join(fx.scratchpad, 'aws-credentials.json'), /credentials/],
+			[path.join(fx.tmpDir, 'loose.md'), /must be inside/],
+			[path.join(fx.tmpDir, 'claude', 'session-1', 'tasks', 'transcript.md'), /only files inside a Claude scratchpad folder/],
 		];
 		for (const [p, re] of cases) {
 			const r = confineInputFile(p, fx.opts);

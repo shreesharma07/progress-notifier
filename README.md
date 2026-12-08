@@ -116,6 +116,7 @@ node .claude/skills/progress-notifier/bin/progress-notifier.js test
 | `routes.<kind>` | `{ "delivery": "now" \| "digest" \| "off", "webhook": "name" \| ["a", "b"], "template": "name" }` | per-kind routing |
 | `digest` | `{ "every": "15m", "cron": "0 9,13,18 * * *", "skipWhenEmpty": true }` | digest schedule |
 | `redact.patterns` | regex strings | extra redaction patterns |
+| `render` | `summaryChars` 50 to 4000 (600), `summaryBullets` 1 to 50 (8), `markdownChunk` 100 to 1900 (1900), `interChunkMs` 0 to 10000 (600), `retries` 0 to 5 (2) | message sizing and sending; out-of-range values are reported and replaced by the default in brackets |
 
 **Precedence**, lowest first: the skill's `config/defaults.json`, then your project's committed `.claude/progress-notifier.json` (team defaults such as the timezone and extra redaction patterns; it may not hold webhooks), then the `progressNotifier` block of `.claude/settings.local.json`, then this session's overrides, then CLI flags.
 
@@ -208,6 +209,16 @@ Two webhooks routed by kind, in your `progressNotifier` block:
 ```
 
 **Switching off:** `off` for this session, `PROGRESS_NOTIFIER=off` in the environment for every hook and command at once, `"enabled": false` for good.
+
+**Environment variables:**
+
+| Variable | Meaning |
+|---|---|
+| `PROGRESS_NOTIFIER=off` | stop every hook and command |
+| `PROGRESS_NOTIFIER_SCRATCH_DIR` | the one folder accepted for message files besides `messages/` and `docs/` (replaces the default scratchpad rule) |
+| `PROGRESS_NOTIFIER_GIT` | absolute path of git, instead of searching `PATH` |
+| `PROGRESS_NOTIFIER_PROJECT_DIR`, `PROGRESS_NOTIFIER_STATE_DIR` | override the project and runtime-state folders |
+| `PROGRESS_NOTIFIER_CONFIG`, `PROGRESS_NOTIFIER_WEBHOOK__<NAME>` | the `env` fallback, read from `settings.local.json` (see [Configure](#configure)) |
 
 ## Message kinds
 
@@ -381,8 +392,10 @@ Every Discord payload is checked against Discord's limits (content 2,000; embed 
 - **Webhook URLs** live only in the gitignored `settings.local.json`. `config`, `status`, logs and dry runs mask them. The committed project file refuses webhooks.
 - **Redaction** runs on the raw data, again on the whole message before it is summarised or split (so a secret cannot straddle a chunk boundary), and once more on every payload. It covers webhook URLs, JWTs, Bearer tokens, `x-*-signature`/`token`/`secret`/`auth` headers, `*_SECRET=`/`*_TOKEN=`/`*_PASSWORD=`/`*_KEY=` assignments, AWS keys, private keys (terminated or not), dotenvx values, and your own `redact.patterns`. Keep secrets out of messages anyway.
 - **Mentions** never ping from message text: `@everyone`, `@here`, `<@id>`, `<@&id>`, `<#id>` and Slack's `<!channel>` forms are neutralised, and every Discord payload carries `allowed_mentions` limited to the webhook's configured `mentions`.
-- **File confinement.** `--file` and `--data @file` read only from `.claude/.progress-notifier/messages/`, the OS temp dir and the project's `docs/`, after resolving links. `.env*`, `*.pem`, `*.key`, `*.p12`, `*.pfx`, `id_rsa*`, `*credentials*`, `*secret*`, `settings*.json`, dot folders and files over 50 KB are always refused. Hooks never read files named in their payload.
+- **File confinement.** `--file` and `--data @file` read only from `.claude/.progress-notifier/messages/`, a Claude Code scratchpad folder (a folder named `scratchpad` under `<OS temp>/claude/`, or exactly the folder in `PROGRESS_NOTIFIER_SCRATCH_DIR`) and the project's `docs/`, after resolving links. Other files in the temp dir are refused. `.env*`, `*.pem`, `*.key`, `*.p12`, `*.pfx`, `id_rsa*`, `*credentials*`, `*secret*`, `settings*.json`, dot folders and files over 50 KB are always refused. Hooks never read files named in their payload.
 - **Permissions.** The example allows each subcommand separately; there is no blanket rule for the CLI.
+- **git lookup.** git is resolved once to an absolute path from `PATH`, skipping `.` and relative entries, so a `git.exe` planted in a repository the hook runs in is never executed (Windows searches the working directory first for a bare `git`). `core.fsmonitor` is switched off for every call. `PROGRESS_NOTIFIER_GIT` sets an absolute path explicitly.
+- **Bounded settings.** `render.*` values outside their ranges are reported by `config` and replaced by the defaults, so a bad chunk size cannot stall a hook.
 
 ## Validation errors
 
@@ -400,6 +413,8 @@ Every Discord payload is checked against Discord's limits (content 2,000; embed 
 | `--file is accepted for custom, phase-report, run-summary only` | use `--data` |
 | `data.title: required`, `data.status: must be one of ...` | match the kind's contract |
 | `--file rejected: files must be inside ...` | write the file into `.claude/.progress-notifier/messages/` |
+| `in the temp dir only files inside a Claude scratchpad folder ... are accepted` | write it into your scratchpad or `messages/` |
+| `render.markdownChunk must be an integer from 100 to 1900; using 1900` | fix the value in your block |
 | `webhook "x": url ... must use https` / `must be on discord.com or discordapp.com` | copy the URL again |
 | `.claude/progress-notifier.json is committed, so it may not define webhooks` | move the webhook to `settings.local.json` |
 | `no progressNotifier block found` | see [Configure](#configure) |
@@ -420,7 +435,7 @@ node --test test/*.test.js        # from this folder
 npm test                          # the same, through package.json
 ```
 
-71 specs cover the argument parser and validation, config precedence and the `env` fallback, routing and arming, digest queueing, the renderers and shapes against Discord's limits, the `run-summary` golden sample, redaction across chunk and field boundaries, mention neutralisation, and file confinement. They use a fake transport and never touch the network. Without the `cron` package the cron specs check the "not installed" path instead.
+77 specs cover the argument parser and validation, config precedence and the `env` fallback, routing and arming, digest queueing, the renderers and shapes against Discord's limits, the `run-summary` golden sample, redaction across chunk and field boundaries and before the digest line is cut, mention neutralisation, file confinement (scratchpad-only temp files), bounded render settings and the `PATH`-only git lookup. They use a fake transport and never touch the network. Without the `cron` package the cron specs check the "not installed" path instead.
 
 ## Built with Claude Code
 

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.1 (2026-12-09)
+
+Security hardening from an automated review of 0.1.0.
+
+- File confinement: the temp-dir root is narrowed from the whole OS temp dir to Claude Code scratchpad folders (`<tmp>/claude/.../scratchpad/`), or exactly `PROGRESS_NOTIFIER_SCRATCH_DIR`.
+- Rendering: `chunkMarkdown` falls back to the default for a limit that is not a positive integer (a limit of 0 looped forever), and `config` reports `render.*` values outside their bounds and replaces them with the defaults.
+- Digest queue: hook data is redacted before the one-line summary is cut, and the line again after, so a secret straddling the cut is never stored or posted.
+- git: resolved once to an absolute path from `PATH` (skipping `.` and relative entries), never by bare name from the working directory; `core.fsmonitor` is off for every call; `PROGRESS_NOTIFIER_GIT` overrides.
+- 6 new specs in `test/hardening.test.js` (77 in total); the digest-line spec fails on 0.1.0 and passes on 0.1.1.
+
 ## 0.1.0 (2026-12-09)
 
 First public release.
